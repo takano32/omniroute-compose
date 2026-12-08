@@ -76,6 +76,15 @@ docker compose logs -f omniroute
 チャットも、変換サーバーが直していた違いは OmniRoute を通しても残る（公式の仕様）：特定の関数を指す `tool_choice`（オブジェクト形式）は 400、`max_completion_tokens` は非思考モデルで 8000・思考モデルで 32768 を超えると 400、`reasoning_effort` は思考モデルだけ（ほかは 400）、`content` の配列は画像対応の `sarashina3.2v-nano-thinking` だけ。
 OmniRoute がこれを自動で直すかは試していない。クライアントが素直な形で送るぶんには問題なく通った（`pong` を返した）。
 
+## Web 版の Gemini（gemini-web）
+
+`gemini-web` は gemini.google.com のクッキー（`__Secure-1PSID`、`__Secure-1PSIDTS`、あれば `__Secure-1PSIDCC`）で、Web 版の画面を Playwright で操作して OpenAI 互換で返すプロバイダ。使うアカウントは takano32@gmail.com（takano32 判断）。
+
+- image は Chromium 入りの `-web`（`3.8.54-web`、arm64 あり）を使う。素の image だと最初のリクエストで落ちる（コンテナの中の `docs/guides/DOCKER_GUIDE.md`）。
+- `-web` の image は Chromium を `/home/node/.cache/ms-playwright` に持つが、`/home/node` が 700 で、UID 1001 で動く本体から読めない。compose の `omniroute-browsers` が起動のたびに root で名前付きボリューム `ms-playwright` へ写し、本体は `PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright` で読む（image を替えても版がそろう）。
+- クッキーはダッシュボード（`http://127.0.0.1:20128`）のプロバイダの画面で `gemini-web` に貼る。チャットに貼らない。
+- 返事はストリーミングに見せかけて、全部そろってから1回で返す。
+
 ## Google AI Pro について（つないでいない。決めてほしい）
 
 OmniRoute には、Google One AI（AI Pro）の契約を通す `antigravity`／`agy`（Antigravity の OAuth）と Gemini CLI の OAuth のプロバイダがある（[OmniRoute の手順](https://github.com/cheaper-inference/OmniRoute/blob/main/docs/guides/ANTIGRAVITY-ONBOARDING.md)）。**つないでいない。Google の規約が、サードパーティのソフトウェアでの使用を禁じているため。**

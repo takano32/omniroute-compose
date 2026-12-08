@@ -9,8 +9,18 @@
 name: omniroute
 
 services:
+  # -web の image は Playwright の Chromium を /home/node/.cache/ms-playwright に持つが、/home/node が 700 で
+  # UID 1001 で動く本体から読めない。起動のたびに root で名前付きボリュームへ写し、本体はそこを読む（image の版と常にそろう）
+  omniroute-browsers:
+    image: cheaperinference/omniroute:${OMNIROUTE_VERSION:-3.8.54-web}
+    user: "0:0"
+    entrypoint: ["sh", "-c", "rm -rf /dst/* && cp -a /home/node/.cache/ms-playwright/. /dst/ && chown -R 1001:1001 /dst"]
+    volumes:
+      - ms-playwright:/dst
+    restart: "no"
+
   omniroute:
-    image: cheaperinference/omniroute:${OMNIROUTE_VERSION:-3.8.54}
+    image: cheaperinference/omniroute:${OMNIROUTE_VERSION:-3.8.54-web}
     container_name: omniroute
     restart: unless-stopped
     stop_grace_period: 40s
@@ -31,6 +41,8 @@ services:
       ARENA_ELO_SYNC_ENABLED: "false"
       # 402 などで黙って別の会社（NVIDIA）へ差し替えるのを切る（takano32 指示）
       OMNIROUTE_EMERGENCY_FALLBACK: "false"
+      # gemini-web などのブラウザ操作のプロバイダが使う Chromium（上の omniroute-browsers が写す）
+      PLAYWRIGHT_BROWSERS_PATH: /opt/ms-playwright
     ports:
       # ダッシュボードと /v1 は同じ口。API の口と、ダッシュボードのリアルタイム更新（WebSocket）の口も 127.0.0.1 だけ
       - "127.0.0.1:${DASHBOARD_PORT:-20128}:${DASHBOARD_PORT:-20128}"
@@ -38,6 +50,10 @@ services:
       - "127.0.0.1:${LIVE_WS_PORT:-20132}:${LIVE_WS_PORT:-20132}"
     volumes:
       - ./data:/app/data
+      - ms-playwright:/opt/ms-playwright:ro
+    depends_on:
+      omniroute-browsers:
+        condition: service_completed_successfully
     mem_limit: 3g
     healthcheck:
       test: ["CMD", "node", "healthcheck.mjs"]
@@ -45,3 +61,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+
+volumes:
+  ms-playwright:
