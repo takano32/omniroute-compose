@@ -19,18 +19,6 @@ services:
       - ms-playwright:/dst
     restart: "no"
 
-  # agy／antigravity の接続では、アカウント側の「除外するモデル」をアカウント選びに使わない（takano32 判断）。
-  # 本体の server の束を root で名前付きボリュームへ写し、patches/agy-no-exclusion.mjs で判定の1か所に手を入れる。
-  # 起動のたびに image から写し直すので、image の版と常にそろう。当たった数はこのサービスのログに出る。
-  omniroute-patch:
-    image: cheaperinference/omniroute:${OMNIROUTE_VERSION:-3.8.54-web}
-    user: "0:0"
-    entrypoint: ["sh", "-c", "rm -rf /dst/* && cp -a /app/.build/next/server/. /dst/ && node /patches/agy-no-exclusion.mjs /dst && chown -R 1001:1001 /dst"]
-    volumes:
-      - omniroute-server:/dst
-      - ./patches:/patches:ro
-    restart: "no"
-
   omniroute:
     image: cheaperinference/omniroute:${OMNIROUTE_VERSION:-3.8.54-web}
     container_name: omniroute
@@ -63,11 +51,8 @@ services:
     volumes:
       - ./data:/app/data
       - ms-playwright:/opt/ms-playwright:ro
-      - omniroute-server:/app/.build/next/server:ro
     depends_on:
       omniroute-browsers:
-        condition: service_completed_successfully
-      omniroute-patch:
         condition: service_completed_successfully
     mem_limit: 3g
     healthcheck:
@@ -78,5 +63,4 @@ services:
       start_period: 20s
 
 volumes:
-  omniroute-server:
   ms-playwright:

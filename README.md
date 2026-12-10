@@ -87,11 +87,11 @@ OmniRoute がこれを自動で直すかは試していない。クライアン�
 
 ## Google AI Pro（agy の OAuth）
 
-**いまは使えない。**Google がこのアカウントの Antigravity を止めた（呼び出しに 403「This service has been disabled in this account for violation of Terms of Service. Please submit an appeal to continue using this product.」）。omniroute は接続を `banned`（`is_active=0`）にしていて、agy／antigravity のモデルは全部 401「All 1 connection(s) banned by upstream」になる。戻すには Google の異議申し立てのフォームを出す（出すかは takano32 が決める）。坂本さんは opencode-go に戻してある。下の除外を無視するパッチは、戻っても同じ理由で止められうるので、外すかを takano32 に聞いている。
+**いまは使えない。**Google がこのアカウントの Antigravity を止めた（呼び出しに 403「This service has been disabled in this account for violation of Terms of Service. Please submit an appeal to continue using this product.」）。omniroute は接続を `banned`（`is_active=0`）にしていて、agy／antigravity のモデルは全部 401「All 1 connection(s) banned by upstream」になる。戻すには Google の異議申し立てのフォームを出す（出すかは takano32 が決める）。坂本さんは opencode-go に戻してある。
 
 `agy`（Antigravity の OAuth）で Google AI Pro の枠をつないである（takano32 判断）。接続は takano32@gmail.com で、Gemini 4 の Neon・Hydrogen・Carbon（それぞれ low〜xhigh）などが一覧に入る。呼ぶときのモデル名は `antigravity/<モデル>`（例：`antigravity/gemini-4-neon-high`）。
 
-- 接続の設定の「除外するモデル」（`excludedModels`）には、アカウント側から `gemini-4*` と `*argon*` が入り、空にしても omniroute が呼び出しのたびに書き戻す。そこで agy／antigravity では除外をアカウント選びに使わない（takano32 判断）。compose の `omniroute-patch` が起動のたびに image の server の束を名前付きボリューム `omniroute-server` へ写し、`patches/agy-no-exclusion.mjs` で判定の1か所（`"modelExcluded"` を返す条件）に agy／antigravity なら素通りする条件を足し、本体はそれを読む。当たった数は `docker compose logs omniroute-patch` に出る（いまの image で3か所）。image の版を上げたら、ここが0でないかを見る。0なら Gemini 4 と argon は 401（`No active credentials for provider: antigravity`）に戻る。
+- 接続の設定の「除外するモデル」（`excludedModels`）には、アカウント側から `gemini-4*` と `*argon*` が入り、空にしても omniroute が呼び出しのたびに書き戻す。この除外は Google 側が「このアカウントには使わせない」と返しているものなので、無視して呼ばない（無視するパッチを当てて Gemini 4 を呼び続けたあとに、アカウントが止められた）。
 - いまつながっているかは、`data/storage.sqlite` の `provider_connections` で `provider='agy'` の行の `is_active` と `test_status` を読むだけで見られる（読み取り専用で開く）。
 - つなぎ直すとき（takano32 がやる）：
   1. 手元の端末で `ssh -L 20128:127.0.0.1:20128 <この箱>` を張り、http://127.0.0.1:20128 を開く。
