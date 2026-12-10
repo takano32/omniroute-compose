@@ -89,7 +89,7 @@ OmniRoute がこれを自動で直すかは試していない。クライアン�
 
 `agy`（Antigravity の OAuth）で Google AI Pro の枠をつないである（takano32 判断）。接続は takano32@gmail.com で、Gemini 4 の Neon・Hydrogen・Carbon（それぞれ low〜xhigh）などが一覧に入る。呼ぶときのモデル名は `antigravity/<モデル>`（例：`antigravity/gemini-4-neon-high`）。
 
-- 接続の設定の「除外するモデル」（`excludedModels`）は `*argon*` だけ（Pro では使えない）。`gemini-4*` は除外しない（takano32 判断）。
+- 接続の設定の「除外するモデル」（`excludedModels`）は空にしてある。Gemini 4 も argon も除外しない（takano32 判断）。
 - いまつながっているかは、`data/storage.sqlite` の `provider_connections` で `provider='agy'` の行の `is_active` と `test_status` を読むだけで見られる（読み取り専用で開く）。
 - つなぎ直すとき（takano32 がやる）：
   1. 手元の端末で `ssh -L 20128:127.0.0.1:20128 <この箱>` を張り、http://127.0.0.1:20128 を開く。
