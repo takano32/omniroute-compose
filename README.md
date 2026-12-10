@@ -87,9 +87,9 @@ OmniRoute がこれを自動で直すかは試していない。クライアン�
 
 ## Google AI Pro（agy の OAuth）
 
-`agy`（Antigravity の OAuth）で Google AI Pro の枠をつないである（takano32 判断）。接続は takano32@gmail.com で、Gemini 4 の Neon・Hydrogen・Carbon（それぞれ low〜xhigh）などが一覧に入るが、Gemini 4 は下の除外で続けては使えない。呼ぶときのモデル名は `antigravity/<モデル>`（例：`antigravity/gemini-4-neon-high`）。
+`agy`（Antigravity の OAuth）で Google AI Pro の枠をつないである（takano32 判断）。接続は takano32@gmail.com で、Gemini 4 の Neon・Hydrogen・Carbon（それぞれ low〜xhigh）などが一覧に入る。呼ぶときのモデル名は `antigravity/<モデル>`（例：`antigravity/gemini-4-neon-high`）。
 
-- 接続の設定の「除外するモデル」（`excludedModels`）には、アカウント側から `gemini-4*` と `*argon*` が入る。ダッシュボードや API で空にしても、omniroute が呼び出しのたびにアカウント側の値で書き戻す（`autoSync` を切っても同じ。2026-12-10 実測）。そのため Gemini 4 は、空にした直後の1回しか通らず、続けては使えない。使えるのは gemini-3-flash などの除外されていないモデル。
+- 接続の設定の「除外するモデル」（`excludedModels`）には、アカウント側から `gemini-4*` と `*argon*` が入り、空にしても omniroute が呼び出しのたびに書き戻す。そこで agy／antigravity では除外をアカウント選びに使わない（takano32 判断）。compose の `omniroute-patch` が起動のたびに image の server の束を名前付きボリューム `omniroute-server` へ写し、`patches/agy-no-exclusion.mjs` で判定の1か所（`"modelExcluded"` を返す条件）に agy／antigravity なら素通りする条件を足し、本体はそれを読む。当たった数は `docker compose logs omniroute-patch` に出る（いまの image で3か所）。image の版を上げたら、ここが0でないかを見る。0なら Gemini 4 と argon は 401（`No active credentials for provider: antigravity`）に戻る。
 - いまつながっているかは、`data/storage.sqlite` の `provider_connections` で `provider='agy'` の行の `is_active` と `test_status` を読むだけで見られる（読み取り専用で開く）。
 - つなぎ直すとき（takano32 がやる）：
   1. 手元の端末で `ssh -L 20128:127.0.0.1:20128 <この箱>` を張り、http://127.0.0.1:20128 を開く。
