@@ -85,24 +85,16 @@ OmniRoute がこれを自動で直すかは試していない。クライアン�
 - クッキーはダッシュボード（`http://127.0.0.1:20128`）のプロバイダの画面で `gemini-web` に貼る。チャットに貼らない。
 - 返事はストリーミングに見せかけて、全部そろってから1回で返す。
 
-## Google AI Pro について（つないでいない。決めてほしい）
+## Google AI Pro（agy の OAuth）
 
-OmniRoute には、Google One AI（AI Pro）の契約を通す `antigravity`／`agy`（Antigravity の OAuth）と Gemini CLI の OAuth のプロバイダがある（[OmniRoute の手順](https://github.com/cheaper-inference/OmniRoute/blob/main/docs/guides/ANTIGRAVITY-ONBOARDING.md)）。**つないでいない。Google の規約が、サードパーティのソフトウェアでの使用を禁じているため。**
+`agy`（Antigravity の OAuth）で Google AI Pro の枠をつないである（takano32 判断）。接続は takano32@gmail.com で、Gemini 4 の Neon・Hydrogen・Carbon（それぞれ low〜xhigh）などが一覧に入る。呼ぶときのモデル名は `antigravity/<モデル>`（例：`antigravity/gemini-4-neon-high`）。
 
-- [Antigravity の規約](https://antigravity.google/terms)（2026-12-03 に原文を取って確認）：「using entitlements or credentials (such as OAuth tokens) provided by the Antigravity service directly within third-party software, tools, or services outside the official Antigravity runtime」を禁止し、違反は「suspension of your Antigravity access」になりうるとある。
-- [Gemini CLI の規約](https://geminicli.com/docs/resources/tos-privacy)（同日に原文を確認）：「Directly accessing the services powering Gemini CLI … using third-party software, tools, or services (for example, using OpenClaw with Gemini CLI OAuth) is a violation of applicable terms and policies. Such actions may be grounds for suspension or termination of your account.」
-- 実際に止められた報告：[Google AI Pro の利用者が OpenCode と OmniRoute 経由で Antigravity CLI を止められた投稿](https://discuss.ai.google.dev/t/request-for-manual-review-antigravity-cli-disabled-google-ai-pro-opencode-omniroute/198468)（2026-11-05、返信なし）。
-
-代わりに：
-
-- Gemini の API は `gemini`（Google AI Studio の API キー、`GEMINI_API_KEY`）でつないである。これは AI Pro の枠ではなく API 側の枠（無料枠と有料枠）。Gemini CLI の規約ページは、認証の方法として「Google アカウントでの Code Assist」と「Gemini Developer API の API キー」「Vertex AI の API キー」を別々に並べ、それぞれに別の規約（API キーは Gemini API の利用規約）が掛かると書いている。第三者のソフトウェアを禁じる文は、前者（Code Assist のサービスへの直接のアクセス）の説明に付いている。
-- AI Pro の枠そのものは、Antigravity／`agy`／Gemini CLI を公式のまま使う（いまの箱で動いている `agy` など）。
-
-それでもつなぐ場合の手順（takano32 がやる。やるなら上の規約違反と、最悪アカウントの停止のおそれを承知のうえで）：
-
-1. 手元の端末で `ssh -L 20128:127.0.0.1:20128 <この箱>` を張り、http://127.0.0.1:20128 を開く（OmniRoute の OAuth の戻り先は `http://127.0.0.1:20128/callback` で、この形なら通ると文書にある。未試験）。
-2. ダッシュボードにログイン → Providers → `agy`（または `antigravity`）→ Connect with OAuth → Google にログイン。
-3. 成功すると projectId が自動で見つかる（文書による）。
+- いまつながっているかは、`data/storage.sqlite` の `provider_connections` で `provider='agy'` の行の `is_active` と `test_status` を読むだけで見られる（読み取り専用で開く）。
+- つなぎ直すとき（takano32 がやる）：
+  1. 手元の端末で `ssh -L 20128:127.0.0.1:20128 <この箱>` を張り、http://127.0.0.1:20128 を開く。
+  2. ダッシュボードにログイン → Providers → `agy`（または `antigravity`）→ Connect with OAuth → Google にログイン。
+  3. projectId は自動で見つかる。
+- Gemini の API キー（`gemini`、Google AI Studio の `GEMINI_API_KEY`）の接続も別に残してある。こちらは AI Pro の枠ではなく API 側の枠。
 
 ## 外に出すとき
 
@@ -114,4 +106,4 @@ OmniRoute には、Google One AI（AI Pro）の契約を通す `antigravity`／`
 - 鍵なしの `POST /v1/chat/completions` と `GET /v1/models` は 401。
 - 7つの接続すべてで、接続テスト（`POST /api/providers/{id}/test`）が `valid: true`（HF は 2026-12-03 に足した）。
 - 検証用の `sk-…` を作って、各社に「pong と返して」（最大 16〜64 トークン）を1回ずつ通した（DeepSeek、OpenCode Go、Gemini、NVIDIA、Sarashina、OpenRouter）。HF だけは 402 で通らなかった（上の表）。検証用の鍵は消した。
-- Google AI Pro の OAuth（Antigravity／Gemini CLI）はつないでいない。
+- Google AI Pro の OAuth は `agy` でつないである（「Google AI Pro（agy の OAuth）」）。
