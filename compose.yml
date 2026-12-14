@@ -50,9 +50,9 @@ services:
       # gemini-web などのブラウザ操作のプロバイダが使う Chromium（上の omniroute-browsers が写す）
       PLAYWRIGHT_BROWSERS_PATH: /opt/ms-playwright
     ports:
-      # ダッシュボードと /v1 は同じ口。API の口と、ダッシュボードのリアルタイム更新（WebSocket）の口も 127.0.0.1 だけ
+      # ダッシュボードと /v1 は同じ口。ダッシュボードのリアルタイム更新（WebSocket）の口も 127.0.0.1 だけ。
+      # API の口（API_PORT）は出さない。コンテナの中の 127.0.0.1 にだけ束縛されていて、公開してもホストから届かない。サーバー間も 20128 の /v1 を使う
       - "127.0.0.1:${DASHBOARD_PORT:-20128}:${DASHBOARD_PORT:-20128}"
-      - "127.0.0.1:${API_PORT:-20129}:${API_PORT:-20129}"
       - "127.0.0.1:${LIVE_WS_PORT:-20132}:${LIVE_WS_PORT:-20132}"
     volumes:
       - ./data:/app/data
