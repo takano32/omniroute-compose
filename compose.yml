@@ -23,6 +23,12 @@ services:
     image: cheaperinference/omniroute:${OMNIROUTE_VERSION:-3.8.54-web}
     container_name: omniroute
     restart: unless-stopped
+    # 常駐なので、ログを無限に溜めない（json-file の既定は上限が無い。最大 250MB で古いものから消える）
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
     stop_grace_period: 40s
     # 公式のイメージは UID 1000 の node で動く。bind mount の ./data は手元の 1001 の持ち物なので、1001 に合わせる
     user: "1001:1001"
