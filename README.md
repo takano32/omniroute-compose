@@ -83,7 +83,8 @@ OmniRoute がこれを自動で直すかは試していない。クライアン�
 
 - image は Chromium 入りの `-web`（`3.8.54-web`、arm64 あり）を使う。素の image だと最初のリクエストで落ちる（コンテナの中の `docs/guides/DOCKER_GUIDE.md`）。
 - `-web` の image は Chromium を `/home/node/.cache/ms-playwright` に持つが、`/home/node` が 700 で、UID 1001 で動く本体から読めない。compose の `omniroute-browsers` が起動のたびに root で名前付きボリューム `ms-playwright` へ写し、本体は `PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright` で読む（image を替えても版がそろう）。
-- クッキーはダッシュボード（`http://127.0.0.1:20128`）のプロバイダの画面で `gemini-web` に貼る。チャットに貼らない。
+- クッキーは `python3 scripts/gemini-web-cookie.py takano32@gmail.com --apply`（入れ直すときは `--replace`）で入れる。~/opt/chrome-devtools-mcp-compose の、その人のログイン済みの Chrome を1回だけ起こして gemini.google.com を開き、CDP で `__Secure-1PSID`、`__Secure-1PSIDTS`、`__Secure-1PSIDCC` を読んで管理 API で接続に登録し、接続テストを撃つ。値は表示しない。手で入れるときはダッシュボード（`http://127.0.0.1:20128`）の `gemini-web` の画面に貼る（一覧の表示を「全部」にすると Web セッションの欄に出る）。チャットに貼らない。
+- 写したクッキーは Google がセッションを切ることがある（~/opt/chrome-devtools-mcp-compose の README）。切られたら、その人の `login.sh` で入り直してから、このスクリプトを `--replace` で撃ち直す。
 - 返事はストリーミングに見せかけて、全部そろってから1回で返す。
 
 ## Google AI Pro（agy の OAuth）
